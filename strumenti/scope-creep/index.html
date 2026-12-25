@@ -446,20 +446,21 @@ function esc(s){
 }
 function soldi(n){ return "€ " + euro(n); }
 
+function decimale(n){ return String(n).replace(".", ","); }   // 22.5 -> 22,5
 function calcola(){
   var r = stimaScopeCreep(numero(v("clienti"),0), numero(v("ore"),0), numero(v("tariffa"),0));
   mostra(
     '<div class="card" style="text-align:center;">' +
     '<div class="label" style="color:var(--text-3);">Quanto regali in un anno</div>' +
     '<div class="cifrona" style="margin:10px 0 2px;">€ ' + euro(r.annuo) + '</div>' +
-    '<p class="muted" style="margin:0;">cioe\' <strong>' + r.giornate_anno +
+    '<p class="muted" style="margin:0;">cioe\' <strong>' + decimale(r.giornate_anno) +
       ' giornate di lavoro</strong> gratis</p></div>' +
     '<div class="card"><h3>Il conto</h3><table class="dati">' +
-      '<tr><td>Ore regalate ogni mese</td><td>' + r.ore_mese + '</td></tr>' +
-      '<tr><td>Ore regalate in un anno</td><td>' + r.ore_anno + '</td></tr>' +
+      '<tr><td>Ore regalate ogni mese</td><td>' + decimale(r.ore_mese) + '</td></tr>' +
+      '<tr><td>Ore regalate in un anno</td><td>' + decimale(r.ore_anno) + '</td></tr>' +
       '<tr><td>Valore al mese</td><td>' + soldi(r.mensile) + '</td></tr>' +
       '<tr><td><strong>Valore in un anno</strong></td><td>' + soldi(r.annuo) + '</td></tr>' +
-      '<tr><td>Giornate da 8 ore</td><td>' + r.giornate_anno + '</td></tr>' +
+      '<tr><td>Giornate da 8 ore</td><td>' + decimale(r.giornate_anno) + '</td></tr>' +
     '</table>' +
     '<p class="muted" style="margin:14px 0 0;font-size:14px;">Non serve diventare ' +
     'antipatici: basta che il preventivo dica cosa e\' compreso e cosa no. ' +

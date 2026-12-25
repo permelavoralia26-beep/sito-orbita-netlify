@@ -32,7 +32,7 @@
 
 const EU_VAT_RATES = {
   AT: 20, BE: 21, BG: 20, HR: 25, CY: 19, CZ: 21, DK: 25,
-  EE: 22, FI: 25.5, FR: 20, DE: 19, GR: 24, HU: 27, IE: 23,
+  EE: 24, FI: 25.5, FR: 20, DE: 19, GR: 24, HU: 27, IE: 23,
   IT: 22, LV: 21, LT: 21, LU: 17, MT: 18, NL: 21, PL: 23,
   PT: 23, RO: 21, SK: 23, SI: 22, ES: 21, SE: 25,
 };
@@ -103,12 +103,23 @@ function round2(x) { return roundHalfEven(x, 2); }
 function round1(x) { return roundHalfEven(x, 1); }
 function round0(x) { return roundHalfEven(x, 0); }
 
-/* numeri scritti da un italiano: "1.500,50" e "1500.50" devono valere uguale */
+/* numeri scritti da un italiano: "1.500,50" e "1500.50" devono valere uguale.
+
+   Il caso insidioso e' "30.000": senza virgola, il punto puo' essere delle
+   migliaia o dei decimali. Se dopo ogni punto ci sono ESATTAMENTE tre cifre
+   sono migliaia: prima diventava 30, e la tariffa oraria usciva 0,05 euro.
+   "0.500" invece resta mezzo: nessuno scrive le migliaia partendo da zero.
+
+   Gemella di saas_core.py: numero_italiano */
+const MIGLIAIA = /^[+-]?[1-9]\d{0,2}(\.\d{3})+$/;
+
 function numero(v, perDefault) {
   if (v === null || v === undefined || v === "") return perDefault;
+  if (typeof v === "number") return isNaN(v) ? perDefault : v;   // gia' un numero: niente da interpretare
   let s = String(v).trim().replace(/\s|€/g, "");
   if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
   else if (s.includes(",")) s = s.replace(",", ".");
+  else if (MIGLIAIA.test(s)) s = s.replace(/\./g, "");
   const n = parseFloat(s);
   return isNaN(n) ? perDefault : n;
 }
