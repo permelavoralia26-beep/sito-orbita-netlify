@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://orbita-strumenti.netlify.app/sitemap.xml

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogo — Orbita</title>
+<meta name="description" content="I dieci strumenti di Orbita e i loro prezzi.">
+<meta property="og:title" content="Catalogo — Orbita">
+<meta property="og:description" content="I dieci strumenti di Orbita e i loro prezzi.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
+<script>
+  // il tema scelto si applica PRIMA di disegnare, altrimenti si vede un
+  // lampo bianco su chi ha scelto il tema scuro
+  try{ var t = localStorage.getItem('tema');
+        if(t) document.documentElement.setAttribute('data-theme', t); }catch(e){}
+</script>
+<style>
+    /* ============================================================
+       TEMA CHIARO (predefinito) — bianco, viola e rosa.
+       Colori validati sul fondo chiaro: contrasto >= 3:1.
+       Gli stati (verde/giallo/rosso) hanno SEMPRE pallino + parola:
+       il colore da solo non porta mai il significato.
+       ============================================================ */
+    :root, [data-theme="light"]{
+      --bg:          #ffffff;
+      --bg-tint-1:   rgba(124,58,237,.07);
+      --bg-tint-2:   rgba(219,39,119,.06);
+      --surface:     #ffffff;
+      --surface-2:   #fbfaff;
+      --surface-hi:  #f4f1fe;
+      --border:      #e9e6f2;
+      --border-hi:   #d9d3ec;
+
+      --text:        #16121f;   /* 15.6:1 sul bianco */
+      --text-2:      #5b5470;   /*  7.1:1 */
+      --text-3:      #7a7191;   /*  4.6:1 — il minimo per leggere davvero
+                                   un testo piccolo: piu' chiaro sparisce */
+
+      --accent:      #7c3aed;   /* viola */
+      --accent-2:    #a855f7;
+      --accent-ink:  #6d28d9;   /* per il testo: piu' scuro, piu' leggibile */
+      --accent-soft: rgba(124,58,237,.10);
+      --accent-glow: rgba(124,58,237,.28);
+
+      --pink:        #db2777;   /* rosa */
+      --pink-2:      #ec4899;
+      --pink-soft:   rgba(219,39,119,.10);
+
+      --good:        #0ca30c;
+      --good-ink:    #0a7d0a;
+      --good-soft:   rgba(12,163,12,.11);
+      --warning:     #fab219;
+      --warning-ink: #9a6b00;
+      --warning-soft:rgba(250,178,25,.16);
+      --critical:    #d03b3b;
+      --critical-ink:#b91c1c;
+      --critical-soft:rgba(208,59,59,.10);
+
+      --shadow:    0 1px 2px rgba(22,18,31,.05), 0 6px 18px -8px rgba(22,18,31,.10);
+      --shadow-lg: 0 2px 6px rgba(22,18,31,.07), 0 20px 40px -14px rgba(124,58,237,.20);
+      --field-bg:  #ffffff;
+    }
+
+    /* ---------- TEMA NOTTE (opzionale, dal tastino) ---------- */
+    [data-theme="dark"]{
+      --bg:          #0f0b1a;
+      --bg-tint-1:   rgba(168,85,247,.14);
+      --bg-tint-2:   rgba(236,72,153,.10);
+      --surface:     #171130;
+      --surface-2:   #1d1638;
+      --surface-hi:  #271d4a;
+      --border:      #2e2450;
+      --border-hi:   #3d3068;
+
+      --text:        #f6f3ff;
+      --text-2:      #b8aed4;
+      --text-3:      #8b81a8;
+
+      --accent:      #a855f7;
+      --accent-2:    #c084fc;
+      --accent-ink:  #c8a4fd;
+      --accent-soft: rgba(168,85,247,.16);
+      --accent-glow: rgba(168,85,247,.34);
+
+      --pink:        #ec4899;
+      --pink-2:      #f472b6;
+      --pink-soft:   rgba(236,72,153,.16);
+
+      --good:        #0ca30c;
+      --good-ink:    #4ade80;
+      --good-soft:   rgba(74,222,128,.14);
+      --warning:     #fab219;
+      --warning-ink: #fbbf24;
+      --warning-soft:rgba(250,178,25,.15);
+      --critical:    #d03b3b;
+      --critical-ink:#f87171;
+      --critical-soft:rgba(248,113,113,.13);
+
+      --shadow:    0 1px 2px rgba(0,0,0,.4), 0 8px 24px -10px rgba(0,0,0,.6);
+      --shadow-lg: 0 2px 6px rgba(0,0,0,.4), 0 24px 48px -14px rgba(0,0,0,.7);
+      --field-bg:  #120d24;
+    }
+
+    :root{ --r-sm:10px; --r:14px; --r-lg:20px; --ease:cubic-bezier(.16,1,.3,1); }
+
+    *{ box-sizing:border-box; }
+    html{ -webkit-text-size-adjust:100%; }
+
+    body{
+      margin:0; min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.55;
+      -webkit-font-smoothing:antialiased; letter-spacing:-.011em;
+      /* velature viola e rosa: danno vita al bianco senza sporcarlo */
+      background-image:
+        radial-gradient(900px 420px at 12% -8%, var(--bg-tint-1) 0%, transparent 62%),
+        radial-gradient(700px 380px at 92% 4%, var(--bg-tint-2) 0%, transparent 60%);
+      background-repeat:no-repeat; background-attachment:fixed;
+      transition:background-color .25s var(--ease), color .25s var(--ease);
+    }
+
+    /* ---------- barra superiore ---------- */
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; flex-wrap:wrap; padding:13px 26px;
+      border-bottom:1px solid var(--border);
+      background:color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      position:sticky; top:0; z-index:50;
+    }
+    .brand{ display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--text); }
+    .brand .mark{
+      width:34px; height:34px; border-radius:10px; flex-shrink:0;
+      background:linear-gradient(140deg, var(--accent) 0%, var(--pink) 100%);
+      display:grid; place-items:center; font-weight:800; font-size:15px; color:#fff;
+      box-shadow:0 4px 12px -3px var(--accent-glow);
+    }
+    .brand .name{ font-weight:660; font-size:15.5px; letter-spacing:-.02em; line-height:1.2; }
+    .brand .tagline{ font-size:11.5px; color:var(--text-3); font-weight:450; letter-spacing:0; }
+
+    /* tastino giorno/notte */
+    .tema{
+      width:36px; height:36px; border-radius:10px; flex-shrink:0;
+      background:var(--surface-hi); border:1px solid var(--border-hi);
+      color:var(--text-2); cursor:pointer; font-size:15px;
+      display:grid; place-items:center; padding:0;
+      transition:transform .2s var(--ease), background .2s var(--ease);
+    }
+    .tema:hover{ transform:rotate(-12deg) scale(1.06); color:var(--accent-ink); }
+    .tema .sole{ display:none; } .tema .luna{ display:block; }
+    [data-theme="dark"] .tema .sole{ display:block; }
+    [data-theme="dark"] .tema .luna{ display:none; }
+
+    /* ---------- struttura ---------- */
+    .container{ max-width:1000px; margin:0 auto; padding:34px 20px 90px; }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .between{ display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+
+    h1,h2,h3{ letter-spacing:-.03em; line-height:1.2; }
+    h2{ margin:0 0 4px; font-size:24px; font-weight:680; }
+    h3{ margin:0 0 12px; font-size:16.5px; font-weight:640; }
+
+    /* ---------- superfici ---------- */
+    .card{
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--r); padding:20px; margin-bottom:14px;
+      box-shadow:var(--shadow); position:relative;
+    }
+    a.card, .card.link{ display:block; text-decoration:none; color:inherit;
+      transition:transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
+    a.card:hover, .card.link:hover{
+      transform:translateY(-2px); border-color:var(--accent); box-shadow:var(--shadow-lg); }
+    .card.accent{ border-color:var(--accent); background:
+      linear-gradient(180deg, var(--accent-soft), transparent 60%), var(--surface); }
+    .card.pro-edge{ border-color:var(--pink); background:
+      linear-gradient(180deg, var(--pink-soft), transparent 60%), var(--surface); }
+    .card.warn-edge{ border-color:var(--warning); background:
+      linear-gradient(180deg, var(--warning-soft), transparent 60%), var(--surface); }
+    .card.crit-edge{ border-color:var(--critical); background:
+      linear-gradient(180deg, var(--critical-soft), transparent 60%), var(--surface); }
+
+    /* ---------- numeri ---------- */
+    .label{ font-size:12.5px; color:var(--text-3); font-weight:540; margin-bottom:5px; }
+    .stat{ font-size:31px; font-weight:740; letter-spacing:-.035em; line-height:1.05;
+           font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; }
+    .stat.sm{ font-size:21px; } .stat.xl{ font-size:52px; }
+    .stat.good{ color:var(--good-ink); }
+    .stat.warn{ color:var(--warning-ink); }
+    .stat.crit{ color:var(--critical-ink); }
+    .stat.accent{ color:var(--accent-ink); }
+    /* testo sfumato viola->rosa: si usa su una parola sola, mai su un
+       paragrafo (il gradiente rende il testo lungo faticoso da leggere) */
+    .grad, .stat.grad{ background:linear-gradient(120deg,var(--accent),var(--pink));
+      -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .muted{ color:var(--text-2); font-size:13.5px; }
+    .dim{ color:var(--text-3); font-size:12.5px; }
+
+    /* ---------- pulsanti ---------- */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      background:linear-gradient(135deg, var(--accent) 0%, var(--pink) 100%);
+      color:#fff; padding:11px 19px; border:none; border-radius:var(--r-sm);
+      font-weight:640; font-size:14px; font-family:inherit; letter-spacing:-.01em;
+      cursor:pointer; text-decoration:none; white-space:nowrap;
+      box-shadow:0 4px 14px -4px var(--accent-glow);
+      transition:transform .18s var(--ease), filter .18s var(--ease), box-shadow .18s var(--ease);
+    }
+    .btn:hover{ transform:translateY(-1px); filter:brightness(1.07);
+                box-shadow:0 8px 22px -6px var(--accent-glow); }
+    .btn:active{ transform:translateY(0); }
+    .btn.secondary{ background:var(--surface-hi); color:var(--accent-ink);
+      border:1px solid var(--border-hi); box-shadow:none; }
+    .btn.secondary:hover{ background:var(--accent-soft); filter:none; }
+    .btn.pro{ background:linear-gradient(135deg, var(--pink) 0%, var(--accent) 100%); color:#fff; }
+    .btn.danger{ background:linear-gradient(135deg,#e05656,var(--critical)); box-shadow:none; }
+    .btn.small{ padding:7px 13px; font-size:13px; border-radius:9px; }
+    .btn.block{ width:100%; }
+    .btn.ghost{ background:transparent; border:1px solid var(--border-hi);
+                color:var(--text-2); box-shadow:none; }
+    .btn.ghost:hover{ color:var(--accent-ink); border-color:var(--accent); filter:none; }
+
+    /* ---------- campi ---------- */
+    label{ display:block; margin:15px 0 6px; font-size:12.5px; color:var(--text-2); font-weight:540; }
+    input[type=text],input[type=number],input[type=email],input[type=date],
+    input[type=password],select,textarea{
+      width:100%; padding:11px 13px; background:var(--field-bg);
+      border:1px solid var(--border-hi); border-radius:var(--r-sm);
+      color:var(--text); font-size:15px; font-family:inherit;
+      transition:border-color .18s var(--ease), box-shadow .18s var(--ease);
+    }
+    input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--accent);
+      box-shadow:0 0 0 3px var(--accent-soft); }
+    input::placeholder,textarea::placeholder{ color:var(--text-3); }
+    textarea{ min-height:130px; resize:vertical; line-height:1.6; }
+    select{ appearance:none; padding-right:34px; background-repeat:no-repeat;
+      background-position:right 13px center;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path fill='%238b83a3' d='M1 1l5 5 5-5'/></svg>"); }
+
+    /* ---------- tabelle ---------- */
+    table{ width:100%; border-collapse:collapse; margin-top:10px; }
+    th,td{ text-align:left; padding:11px 9px; border-bottom:1px solid var(--border); font-size:14px; }
+    th{ color:var(--text-3); font-weight:560; font-size:11.5px;
+        text-transform:uppercase; letter-spacing:.055em; }
+    tr:last-child td{ border-bottom:none; }
+    td a{ color:var(--accent-ink); text-decoration:none; font-weight:580; }
+    td a:hover{ text-decoration:underline; }
+
+    /* ---------- pastiglie di stato: pallino + parola, sempre ---------- */
+    .badge{
+      display:inline-flex; align-items:center; gap:6px; padding:4px 11px;
+      border-radius:999px; font-size:12px; font-weight:640; white-space:nowrap;
+      background:var(--surface-hi); color:var(--text-2); border:1px solid var(--border-hi);
+    }
+    .badge::before{ content:""; width:6px; height:6px; border-radius:50%;
+                    background:currentColor; flex-shrink:0; }
+    .badge.ok{ background:var(--good-soft); color:var(--good-ink); border-color:var(--good); }
+    .badge.warn{ background:var(--warning-soft); color:var(--warning-ink); border-color:var(--warning); }
+    .badge.bad{ background:var(--critical-soft); color:var(--critical-ink); border-color:var(--critical); }
+    .badge.pro{ background:var(--pink-soft); color:var(--pink); border-color:var(--pink); }
+    .badge.plain::before{ display:none; }
+
+    /* ---------- barre ---------- */
+    .bar{ height:8px; background:var(--surface-hi); border-radius:999px;
+          overflow:hidden; margin-top:9px; border:1px solid var(--border); }
+    .bar>div{ height:100%; border-radius:999px; transition:width .6s var(--ease);
+      background:linear-gradient(90deg,var(--accent),var(--pink)); }
+    .bar>div.good{ background:linear-gradient(90deg,var(--good),#22c55e); }
+    .bar>div.warn{ background:linear-gradient(90deg,#e09a0f,var(--warning)); }
+    .bar>div.crit{ background:linear-gradient(90deg,var(--critical),#ef4444); }
+
+    /* ---------- avvisi ---------- */
+    .alert{ border-radius:var(--r-sm); padding:13px 16px; margin-bottom:16px;
+            font-size:14px; border:1px solid var(--border-hi); background:var(--surface-hi); }
+    .alert.err{ background:var(--critical-soft); border-color:var(--critical); color:var(--critical-ink); }
+    .alert.ok{ background:var(--good-soft); border-color:var(--good); color:var(--good-ink); }
+
+    pre{ background:var(--surface-2); border:1px solid var(--border); border-radius:var(--r-sm);
+         padding:15px; white-space:pre-wrap; font-size:12.5px; overflow-x:auto;
+         line-height:1.65; color:var(--text-2);
+         font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    code{ background:var(--accent-soft); color:var(--accent-ink); border-radius:5px;
+          padding:1px 6px; font-size:12.5px; font-family:ui-monospace,Menlo,monospace; }
+
+    /* ---------- stato vuoto ---------- */
+    .empty{ text-align:center; padding:40px 20px; }
+    .empty .ring{ width:60px; height:60px; margin:0 auto 16px; border-radius:50%;
+      background:linear-gradient(140deg,var(--accent-soft),var(--pink-soft));
+      display:grid; place-items:center; font-size:26px; border:1px solid var(--border-hi); }
+    .empty h3{ margin-bottom:6px; }
+
+    /* ---------- newsletter ---------- */
+    .nl{ margin-top:32px; padding:22px; border:1px solid var(--border); border-radius:var(--r);
+      background:linear-gradient(120deg, var(--accent-soft), var(--pink-soft)); }
+    .nl form{ display:flex; gap:9px; flex-wrap:wrap; margin-top:12px; }
+    .nl input{ flex:1; min-width:210px; }
+
+    .fade{ animation:fade .5s var(--ease) both; }
+    @keyframes fade{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+
+    /* piede di pagina */
+    .piede{
+      margin-top:56px; padding-top:22px; border-top:1px solid var(--border);
+      text-align:center; color:var(--text-3); font-size:13px;
+    }
+    .piede a{ color:var(--text-2); text-decoration:none; font-weight:540; }
+    .piede a:hover{ color:var(--accent-ink); text-decoration:underline; }
+
+    @media(max-width:620px){
+      .nav{ padding:11px 15px; }
+      .container{ padding:24px 15px 70px; }
+      .stat{ font-size:27px; } .stat.xl{ font-size:40px; }
+      h2{ font-size:21px; }
+    }
+  
+/* --- aggiunte del solo sito statico --- */
+.hero{ text-align:center; max-width:780px; margin:10px auto 0; }
+.hero h1{ font-size:clamp(32px,6vw,56px); line-height:1.05; letter-spacing:-.045em;
+          font-weight:750; margin:14px 0 16px; }
+.hero .sub{ font-size:clamp(16px,2.2vw,19px); color:var(--text-2); max-width:600px;
+            margin:0 auto 26px; }
+.griglia{ display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
+.scheda{ display:block; text-decoration:none; color:inherit; padding:17px;
+         background:var(--surface); border:1px solid var(--border);
+         border-radius:var(--r); transition:transform .2s var(--ease), border-color .2s var(--ease); }
+.scheda:hover{ transform:translateY(-3px); border-color:var(--accent); }
+.scheda .ic{ font-size:22px; }
+.scheda strong{ display:block; font-size:15.5px; margin:8px 0 4px; letter-spacing:-.02em; }
+.scheda .des{ color:var(--text-2); font-size:13px; line-height:1.5; display:block; }
+.scheda .pz{ display:block; margin-top:10px; font-size:13px; font-weight:650; color:var(--accent-ink); }
+
+.st-campo{ margin-bottom:14px; }
+.st-campo label{ display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; }
+.st-campo .aiuto{ font-weight:400; color:var(--text-3); }
+.st-esito{ display:flex; gap:12px; align-items:flex-start; padding:11px 0;
+           border-bottom:1px solid var(--border); }
+.st-esito:last-child{ border-bottom:none; }
+.cifrona{ font-size:clamp(30px,5vw,44px); font-weight:780; letter-spacing:-.04em;
+          line-height:1.05; font-variant-numeric:tabular-nums;
+          background:linear-gradient(120deg,var(--accent),var(--pink));
+          -webkit-background-clip:text; background-clip:text;
+          -webkit-text-fill-color:transparent; }
+pre.contratto{ white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+               font-size:12.5px; line-height:1.6; background:var(--surface-2);
+               border:1px solid var(--border); border-radius:var(--r);
+               padding:16px; overflow-x:auto; }
+.due{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+.avviso{ background:var(--accent-soft); border:1px solid var(--border-hi);
+         border-radius:var(--r); padding:13px 15px; font-size:13.5px; color:var(--text-2); }
+table.dati td{ padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; }
+table.dati tr:last-child td{ border-bottom:none; }
+table.dati td:last-child{ text-align:right; font-weight:650; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../" class="brand">
+    <span class="mark">O</span>
+    <span><span class="name">Orbita</span>
+    <span class="tagline">dieci strumenti per chi lavora in partita IVA</span></span>
+  </a>
+  <div class="row">
+    <a href="../strumenti/" class="btn ghost small">Strumenti gratis</a><a href="../catalogo/" class="btn ghost small">Catalogo</a><span class="badge plain">presto online</span>
+    <button class="tema" onclick="cambiaTema()" title="Giorno / notte" aria-label="Cambia tema">
+      <span class="luna">🌙</span><span class="sole">☀️</span>
+    </button>
+  </div>
+</nav>
+
+<div class="container fade">
+
+<div class="hero">
+  <h1>Il <span class="grad">catalogo</span></h1>
+  <p class="sub">Dieci strumenti separati. Ognuno ha il suo abbonamento:
+  paghi solo quelli che usi.</p>
+</div>
+
+<div class="card" style="margin-top:32px;">
+  <table class="dati"><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🎯</td>
+  <td><a href="../prodotto/scope/" style="font-weight:650;">Orbita Scope</a>
+      <div class="dim">Smetti di regalare ore ai clienti</div></td>
+  <td>39 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🧾</td>
+  <td><a href="../prodotto/fatture/" style="font-weight:650;">Orbita Fatture</a>
+      <div class="dim">Dalla call alla fattura elettronica</div></td>
+  <td>29 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">📈</td>
+  <td><a href="../prodotto/clienti/" style="font-weight:650;">Orbita Clienti</a>
+      <div class="dim">Scopri chi sta per lasciarti, prima che lo faccia</div></td>
+  <td>59 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">✍️</td>
+  <td><a href="../prodotto/proposte/" style="font-weight:650;">Orbita Proposte</a>
+      <div class="dim">Proposte che suonano come te</div></td>
+  <td>79 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🏆</td>
+  <td><a href="../prodotto/risultati/" style="font-weight:650;">Orbita Risultati</a>
+      <div class="dim">Case study sempre aggiornati sui numeri veri</div></td>
+  <td>49 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">📜</td>
+  <td><a href="../prodotto/contratti/" style="font-weight:650;">Orbita Contratti</a>
+      <div class="dim">Dall&#x27;accordo a voce al contratto firmabile</div></td>
+  <td>19 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🔍</td>
+  <td><a href="../prodotto/abbonamenti/" style="font-weight:650;">Orbita Abbonamenti</a>
+      <div class="dim">Gli abbonamenti che paghi senza saperlo</div></td>
+  <td>29 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🛡️</td>
+  <td><a href="../prodotto/rischio/" style="font-weight:650;">Orbita Rischio</a>
+      <div class="dim">Controlla il cliente prima di dire di si&#x27;</div></td>
+  <td>15 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🇪🇺</td>
+  <td><a href="../prodotto/iva/" style="font-weight:650;">Orbita IVA</a>
+      <div class="dim">L&#x27;IVA giusta su ogni fattura, anche estera</div></td>
+  <td>25 €</td>
+</tr><tr>
+  <td style="width:1%;font-size:19px;padding-right:10px;">🔐</td>
+  <td><a href="../prodotto/accessi/" style="font-weight:650;">Orbita Accessi</a>
+      <div class="dim">Nessun account dimenticato aperto</div></td>
+  <td>39 €</td>
+</tr></table>
+</div>
+
+<div class="card" style="text-align:center;">
+  <div class="label" style="color:var(--text-3);">Tutti e dieci insieme</div>
+  <div class="cifrona" style="margin:10px 0 4px;">€ 129</div>
+  <p class="muted" style="margin:0 0 14px;">
+    al mese invece di 382 € — risparmi 253 €
+  </p>
+  <p class="dim" style="max-width:420px;margin:0 auto;">
+    Conviene da tre strumenti in su. Sotto i tre, costa meno prenderli singoli.
+  </p>
+</div>
+
+<div class="avviso">
+  <strong>Gli abbonamenti non sono ancora attivi.</strong> Gli strumenti
+  gratuiti invece funzionano: <a href="../strumenti/">sono qui</a>.
+</div>
+
+
+<footer class="piede">
+  <div class="row" style="justify-content:center;gap:6px 16px;">
+    <a href="../strumenti/">Strumenti gratuiti</a>
+    <a href="../catalogo/">Catalogo</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../termini/">Termini</a>
+  </div>
+  <p style="margin:10px 0 0;">Orbita — 2026</p>
+</footer>
+</div>
+
+<script>
+function cambiaTema(){
+  var h = document.documentElement;
+  var nuovo = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', nuovo);
+  try{ localStorage.setItem('tema', nuovo); }catch(e){}
+}
+</script>
+
+</body>
+</html>

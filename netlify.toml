@@ -1,0 +1,21 @@
+# Generato da build.py — non modificare a mano.
+# Questa copia vale quando si pubblica trascinando questa cartella:
+# qui dentro NON c'e' 'publish', perche' la radice e' questa.
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Il sito non ha login ne' moduli, ma queste intestazioni costano zero
+    # e tolgono di mezzo intere categorie di attacchi.
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Niente di esterno viene caricato: nessuno script, nessun font, nessuna
+    # immagine da fuori. Dichiararlo impedisce che un domani ci finisca
+    # dentro un tracker senza che nessuno se ne accorga.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none'; frame-ancestors 'self'"
